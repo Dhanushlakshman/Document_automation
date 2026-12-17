@@ -191,3 +191,28 @@ def test_typing_a_new_buyer_in_a_saved_chat_says_to_start_a_new_one():
     s = assistant.new_state()
     talk(s, *ANSWERS, "skip", "save")
     assert "Start a new chat" in talk(s, "evershine")
+
+
+def test_hosted_open_source_model_is_used_only_with_complete_https_settings(monkeypatch):
+    monkeypatch.setattr(llm, "chat_json", REAL_CHAT_JSON)
+    seen = {}
+
+    def fake(url, body, headers, timeout):
+        seen.update(url=url, body=body, auth=headers.get("Authorization"))
+        return {"choices": [{"message": {"content": '{"action": "set", "changes": []}'}}]}
+
+    monkeypatch.setattr(llm, "_request", fake)
+    for k, v in dict(LLM_ENABLED="1", LLM_PROVIDER="openai", LLM_BASE_URL="https://api.example.com/v1",
+                     LLM_API_KEY="secret-key", LLM_MODEL="llama-test").items():
+        monkeypatch.setenv(k, v)
+    assert llm.chat_json("system", "hello", {"type": "object"}) == {"action": "set", "changes": []}
+    assert seen["url"] == "https://api.example.com/v1/chat/completions" and seen["auth"] == "Bearer secret-key"
+    assert seen["body"]["model"] == "llama-test" and "JSON schema" in seen["body"]["messages"][0]["content"]
+    ok, note = llm.status()
+    assert ok and "api.example.com" in note and "secret-key" not in note
+
+    monkeypatch.setenv("LLM_BASE_URL", "http://api.example.com/v1")          # not encrypted: refused
+    assert llm.chat_json("s", "u", {}) is None and "https" in llm.status()[1]
+    monkeypatch.setenv("LLM_BASE_URL", "https://api.example.com/v1")
+    monkeypatch.delenv("LLM_API_KEY")                                         # no key: refused
+    assert llm.chat_json("s", "u", {}) is None and not llm.status()[0]

@@ -72,3 +72,21 @@ multi-instance or production use.
 - `config/fields.yaml`: field dictionary
 - `tests/`: automated behavior and document tests
 - `docs/`: architecture and deployment-readiness notes
+
+## Language model on Streamlit Community Cloud
+
+Community Cloud cannot reach the Ollama on your computer. To use an open-source model there, use a hosted
+model through an OpenAI-compatible API. In the app's Settings > Secrets add:
+
+```toml
+LLM_ENABLED = "1"
+LLM_PROVIDER = "openai"
+LLM_BASE_URL = "https://<provider>/v1"
+LLM_API_KEY = "<your key>"
+LLM_MODEL = "<model name>"
+```
+
+Only the chat text is sent to the provider, never the database or the documents. The chat page shows which
+host receives it. Without these settings, or if the provider fails, the chat falls back to its built-in
+parser. The key lives only in the secrets, never in Git.
+
