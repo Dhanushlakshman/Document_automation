@@ -55,7 +55,8 @@ def _hosted_problem() -> str | None:
 
 def _request(url: str, body: dict | None, headers: dict, timeout: float) -> dict:
     data = None if body is None else json.dumps(body).encode()
-    req = urllib.request.Request(url, data, {"Content-Type": "application/json", **headers},
+    req = urllib.request.Request(url, data, {"Content-Type": "application/json", "Accept": "application/json",
+                                           "User-Agent": "export-docs-poc/1.0", **headers},
                                  method="GET" if body is None else "POST")
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return json.load(resp)
@@ -114,5 +115,14 @@ def status() -> tuple[bool, str]:
         return True, f"Language model ready: {model_name()} (runs on this computer)."
     except (OSError, ValueError) as exc:
         log.warning("LLM unavailable: %s", type(exc).__name__)
+        code = getattr(exc, "code", None)            # HTTP status only; never the key or the request
+        why = {401: " The API key was refused (401): check LLM_API_KEY.",
+               403: " The provider refused the request (403).",
+               404: " The address or model was not found (404): check LLM_BASE_URL.",
+               429: " The provider says too many requests (429): wait a minute."}.get(code, "")
+        if not why and provider() == "openai":
+            why = f" ({type(exc).__name__}) Check LLM_BASE_URL, LLM_API_KEY and LLM_MODEL in the secrets."
+        if not why:
+            why = " Ollama is not reachable here. On Streamlit Cloud set LLM_PROVIDER = \"openai\"."
         return False, ("The language model is not available, so type short answers such as '54' or "
-                       "'change price to 410'. Everything else works.")
+                       "'change price to 410'. Everything else works." + why)
