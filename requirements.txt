@@ -1,0 +1,10 @@
+streamlit>=1.40
+SQLAlchemy>=2.0
+alembic>=1.13
+bcrypt>=4.1
+PyYAML>=6.0
+pdfplumber>=0.11
+python-docx>=1.1
+docxtpl>=0.18
+reportlab>=4.0
+pywin32>=306; sys_platform == "win32"   # PDF through Microsoft Word on Windows

@@ -1,0 +1,19 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Runtime state and generated/uploaded documents. Keep only the placeholder.
+data/*
+!data/.gitkeep
+
+# Client-provided source material and internal briefs are not publishable.
+samples/
+doc/
+
+# Local and cloud credentials must never be committed.
+.streamlit/secrets.toml
+.env
+.env.*

@@ -1,0 +1,94 @@
+# Field dictionary: the single source for every document (ARCHITECTURE.md section 6, PRD "Field map").
+# source: tenant | master | input | calc | number
+# docs:   documents whose snapshot carries the field. Drives snapshots, the consistency rules,
+#         the required-field check and the "which documents does this change affect" amendment list.
+# optional: true -> may be blank. Everything else must be filled (or the literal NA).
+documents: [SC, PI, INV, PL, CL, CTR, PSIC, F6, F9, COO]
+
+consistency:            # fields that must read identically on every document that carries them
+  party:     [buyer_name, buyer_address, buyer_iec, buyer_gst]
+  commodity: [commodity_description, hs_code]
+  voyage:    [vessel, voyage, port_of_loading, port_of_discharge]
+  # voyage is only compared on these documents (PRD: INV, PL, CL)
+voyage_docs: [INV, PL, CL]
+
+fields:
+  # ---- Tenant (company profile, set once) ----
+  exporter_name:           {label: Exporter name,            source: tenant, docs: [SC, PI, INV, PL, CL, PSIC, F6, F9]}
+  exporter_address:        {label: Exporter address,         source: tenant, docs: [SC, PI, INV, PL, PSIC, F6, F9]}
+  exporter_reg_no:         {label: Company reg. no.,         source: tenant, docs: [SC, PI, INV]}
+  exporter_phone:          {label: Exporter phone,           source: tenant, docs: [SC, PI, INV, PL]}
+  exporter_email:          {label: Exporter email,           source: tenant, docs: [SC, PI, INV, PL, PSIC]}
+  exporter_contact_person: {label: Contact person,           source: tenant, docs: [PSIC, F6, F9]}
+  exporter_contact_phone:  {label: Contact mobile,           source: tenant, docs: [PSIC, F6, F9]}
+  authorised_signatory:    {label: Authorised signatory,     source: tenant, docs: [F6, F9]}
+  bank_beneficiary:        {label: Bank beneficiary,         source: tenant, docs: [SC, PI, INV]}
+  bank_name:               {label: Bank,                     source: tenant, docs: [SC, PI, INV]}
+  bank_address:            {label: Bank address,             source: tenant, docs: [SC, PI, INV]}
+  bank_account:            {label: Bank account,             source: tenant, docs: [SC, PI, INV]}
+  bank_swift:              {label: SWIFT,                    source: tenant, docs: [SC, PI, INV]}
+  remarks_clause:          {label: Standard remarks clause,  source: tenant, docs: [SC]}
+  basel_code_default:      {label: Basel code (tenant default), source: tenant, docs: [F6, F9], optional: true}
+  recovery_code:           {label: Recovery code (R code),   source: tenant, docs: [F9]}
+
+  # ---- Master (buyer and product records) ----
+  buyer_name:              {label: Buyer name,               source: master, docs: [SC, PI, INV, PL, PSIC, F6, F9, COO]}
+  buyer_address:           {label: Buyer address,            source: master, docs: [SC, PI, INV, PL, PSIC, F6, F9, COO]}
+  buyer_iec:               {label: Buyer IEC,                source: master, docs: [SC, PI, INV, PL, PSIC, F6, F9]}
+  buyer_gst:               {label: Buyer GST,                source: master, docs: [SC, PI, INV, PL, F6, F9]}
+  buyer_pan:               {label: Buyer PAN,                source: master, docs: [PL, F6, F9]}
+  buyer_contact_person:    {label: Buyer contact person,     source: master, docs: [PL], optional: true}
+  buyer_mobile:            {label: Buyer mobile,             source: master, docs: [PL, PSIC, F6, F9]}
+  buyer_email:             {label: Buyer email,              source: master, docs: [PL, PSIC, F6, F9]}
+  commodity_description:   {label: Commodity,                source: master, docs: [SC, PI, INV, PL, CTR, PSIC, F6, F9, COO]}
+  hs_code:                 {label: HS code (8 digits),       source: master, docs: [INV, PL, PSIC, F6, F9]}
+  itc_hs:                  {label: ITC HS (4 digits),        source: master, docs: [F6, F9]}
+  basel_no:                {label: Basel no.,                source: master, docs: [F6, F9]}
+  scrap_type:              {label: Scrap type,               source: master, docs: [PSIC]}
+  physical_form:           {label: Physical form,            source: master, docs: [F6, F9]}
+  origin_text:             {label: Origin statement,         source: master, docs: [COO]}
+
+  # ---- Input: sales contract ----
+  contract_qty_kg:         {label: Contract quantity (kg),   source: input,  docs: [SC, PI]}
+  tolerance_pct:           {label: Tolerance (%),            source: input,  docs: [SC, PI]}
+  unit_price:              {label: Unit price (per MT),      source: input,  docs: [SC, PI, INV]}
+  currency:                {label: Currency,                 source: input,  docs: [SC, PI, INV]}
+  incoterm:                {label: Incoterm,                 source: input,  docs: [SC, PI]}
+  payment_terms:           {label: Payment terms,            source: input,  docs: [SC, PI]}
+  advance_amount:          {label: Advance amount,           source: input,  docs: [SC, PI], optional: true}
+  advance_pct:             {label: Advance (%),              source: input,  docs: [SC, PI], optional: true}
+  packing:                 {label: Packing,                  source: input,  docs: [SC, F6, F9]}
+  container_size:          {label: Container size at contract, source: input, docs: [SC]}
+  shipment_term:           {label: Shipment term,            source: input,  docs: [SC]}
+  sc_date:                 {label: Contract date,            source: input,  docs: [SC, PI]}
+
+  # ---- Input: booking and loading ----
+  vessel:                  {label: Vessel,                   source: input,  docs: [INV, PL, CL]}
+  voyage:                  {label: Voyage,                   source: input,  docs: [INV, PL, CL], optional: true}
+  etd:                     {label: ETD,                      source: input,  docs: [INV, PL, CL]}
+  port_of_loading:         {label: Port of loading,          source: input,  docs: [INV, PL, CL, F6, F9]}
+  port_of_discharge:       {label: Port of discharge,        source: input,  docs: [INV, PL, CL, F6, F9]}
+  final_destination:       {label: Final destination,        source: input,  docs: [PL, CL]}
+  containers:              {label: Containers,               source: input,  docs: [PL, PSIC]}
+  container_no:            {label: Container no.,            source: input,  docs: [CL, CTR]}
+  seal_no:                 {label: Seal no.,                 source: input,  docs: [CL, CTR]}
+  bags:                    {label: Package lines,            source: input,  docs: [CTR]}
+  bl_number:               {label: Bill of Lading no.,       source: input,  docs: [F6, F9, COO]}
+
+  # ---- Calc (never typed) ----
+  contract_value:          {label: Contract value,           source: calc,   docs: [SC, PI]}
+  invoice_value:           {label: Invoice value,            source: calc,   docs: [INV]}
+  total_gross_kg:          {label: Total gross weight (kg),  source: calc,   docs: [PL, PSIC]}
+  total_net_kg:            {label: Total net weight (kg),    source: calc,   docs: [INV, PL, PSIC, F6, F9, COO]}
+  container_count:         {label: Container count,          source: calc,   docs: [PL, PSIC, F6, F9]}
+  container_size_text:     {label: Container summary (e.g. 2 X 20'), source: calc, docs: [PL, F6, F9]}
+  bag_count:               {label: Package count,            source: calc,   docs: [CTR]}
+  bag_gross_total:         {label: Packages gross total (kg), source: calc,  docs: [CTR]}
+  bag_tare_total:          {label: Packages tare total (kg), source: calc,   docs: [CTR]}
+  bag_net_total:           {label: Packages net total (kg),  source: calc,   docs: [CTR]}
+
+  # ---- Number (issued by the numbering engine on Confirm) ----
+  sc_number:               {label: Sales contract no.,       source: number, docs: [SC]}
+  pi_number:               {label: Proforma invoice no.,     source: number, docs: [PI]}
+  invoice_number:          {label: Invoice no.,              source: number, docs: [INV, PL, F6, F9, COO]}
+  doc_date:                {label: Document date,            source: calc,   docs: [SC, PI, INV, PL, CL, PSIC, F6, F9, COO]}
